@@ -1,0 +1,40 @@
+version: "3.8"
+services:
+  25RP18439_db:
+    image: mysql:8.0
+    container_name: 25RP18439_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: my25RP18439_shareride_db
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  25RP18439_app:
+    build: .
+    container_name: 25RP18439_app
+    depends_on:
+      - 25RP18439_db
+    environment:
+      DB_HOST: 25RP18439_db
+      DB_NAME: my25RP18439_shareride_db
+      DB_USER: root
+      DB_PASSWORD: rootpassword
+    ports:
+      - "8080:80"
+
+  25RP18439_phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: 25RP18439_phpmyadmin
+    depends_on:
+      - 25RP18439_db
+    environment:
+      PMA_HOST: 25RP18439_db
+      PMA_PORT: 3306
+    ports:
+      - "8081:80"
+
+volumes:
+  db_data:
